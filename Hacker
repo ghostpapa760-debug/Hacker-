@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ghost Papa Terminal</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: #00ff00;
+      font-family: monospace;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    #intro {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      animation: glitch 0.5s infinite alternate;
+    }
+
+    @keyframes glitch {
+      from { text-shadow: 2px 2px red; }
+      to { text-shadow: -2px -2px blue; }
+    }
+
+    .terminal {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 700px;
+      background: rgba(0,0,0,0.9);
+      border: 1px solid #00ff00;
+      padding: 20px;
+      box-shadow: 0 0 25px #00ff00;
+    }
+
+    #output {
+      height: 250px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+
+    input {
+      width: 100%;
+      background: black;
+      border: none;
+      color: #00ff00;
+      font-family: monospace;
+      font-size: 16px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="intro">⚡ Initializing Ghost Papa System ⚡</div>
+
+<div class="terminal" id="terminalBox">
+  <div id="output">Welcome Ghost Papa 😎\nType "help"\n\n</div>
+  <input type="text" id="commandInput" autofocus placeholder="root@ghost:~$ ">
+</div>
+
+<script>
+  // Beep Sound
+  function beep() {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    oscillator.type = "square";
+    oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+    oscillator.connect(audioCtx.destination);
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 0.05);
+  }
+
+  // Intro Switch
+  setTimeout(() => {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("terminalBox").style.display = "block";
+    beep();
+  }, 4000);
+
+  const input = document.getElementById("commandInput");
+  const output = document.getElementById("output");
+
+  input.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+      const command = input.value.trim();
+      output.innerHTML += "root@ghost:~$ " + command + "\n";
+      processCommand(command);
+      input.value = "";
+      output.scrollTop = output.scrollHeight;
+      beep();
+    }
+  });
+
+  function processCommand(cmd) {
+    switch(cmd.toLowerCase()) {
+      case "help":
+        output.innerHTML += 
+        "Commands:\n" +
+        "whoami\n" +
+        "scan\n" +
+        "hack\n" +
+        "clear\n\n";
+        break;
+
+      case "whoami":
+        output.innerHTML += "Ghost Papa - Elite Terminal User 😎🔥\n\n";
+        break;
+
+      case "scan":
+        fakeScan();
+        break;
+
+      case "hack":
+        fakeHack();
+        break;
+
+      case "clear":
+        output.innerHTML = "";
+        break;
+
+      default:
+        output.innerHTML += "Unknown command ❌\n\n";
+    }
+  }
+
+  function fakeScan() {
+    const lines = [
+      "Scanning network...",
+      "Found 12 devices",
+      "Firewall detected",
+      "Vulnerability located ✔"
+    ];
+    animateLines(lines);
+  }
+
+  function fakeHack() {
+    const lines = [
+      "Cracking encryption...",
+      "Injecting payload...",
+      "Bypassing security...",
+      "Access Granted ✔"
+    ];
+    animateLines(lines);
+  }
+
+  function animateLines(lines) {
+    let i = 0;
+    function typeLine() {
+      if (i < lines.length) {
+        output.innerHTML += lines[i] + "\n";
+        i++;
+        setTimeout(typeLine, 700);
+      }
+    }
+    typeLine();
+  }
+
+  // Matrix Effect
+  const canvas = document.getElementById("matrix");
+  const ctx = canvas.getContext("2d");
+
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+
+  const letters = "01";
+  const fontSize = 14;
+  const columns = canvas.width / fontSize;
+  const drops = [];
+
+  for (let x = 0; x < columns; x++)
+    drops[x] = 1;
+
+  function draw() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#0F0";
+    ctx.font = fontSize + "px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+      const text = letters.charAt(Math.floor(Math.random() * letters.length));
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+        drops[i] = 0;
+
+      drops[i]++;
+    }
+  }
+
+  setInterval(draw, 33);
+</script>
+
+</body>
+
+</html>
